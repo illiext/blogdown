@@ -71,7 +71,7 @@ final class WriteTextView: UIView {
         return circle
     }()
     
-    let postButton: UIButton = {
+    public let postButton: UIButton = {
         let button = UIButton()
         button.setTitle(StringLiterals.Write.writePostButtonTitle, for: .normal)
         button.setTitleColor(.donGray9, for: .normal)
