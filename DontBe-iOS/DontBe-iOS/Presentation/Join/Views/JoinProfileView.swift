@@ -23,11 +23,12 @@ final class JoinProfileView: UIView {
         return profileImage
     }()
     
-    let plusButton: UIButton = {
-        let plusButton = UIButton()
-        plusButton.setImage(ImageLiterals.Join.btnPlus, for: .normal)
-        return plusButton
-    }()
+    // 2차 스프린트
+//    let plusButton: UIButton = {
+//        let plusButton = UIButton()
+//        plusButton.setImage(ImageLiterals.Join.btnPlus, for: .normal)
+//        return plusButton
+//    }()
     
     private let nickNameLabel: UILabel = {
         let nickNameLabel = UILabel()
@@ -95,9 +96,9 @@ final class JoinProfileView: UIView {
     override init(frame: CGRect) {
         super.init(frame: frame)
         
-        setUI()
         setHierarchy()
         setLayout()
+        setDelegate()
     }
     
     @available(*, unavailable)
@@ -109,14 +110,10 @@ final class JoinProfileView: UIView {
 // MARK: - Extensions
 
 extension JoinProfileView {
-    func setUI() {
-        self.backgroundColor = .donWhite
-    }
-    
-    func setHierarchy() {
+    private func setHierarchy() {
         self.addSubviews(topDivisionLine,
                          profileImage,
-                         plusButton,
+//                         plusButton,
                          nickNameLabel,
                          nickNameTextField,
                          duplicationCheckButton,
@@ -127,7 +124,7 @@ extension JoinProfileView {
         nickNameTextField.addSubview(numOfLetters)
     }
     
-    func setLayout() {
+    private func setLayout() {
         topDivisionLine.snp.makeConstraints {
             $0.leading.trailing.equalToSuperview()
             $0.top.equalTo(self.safeAreaLayoutGuide)
@@ -140,11 +137,11 @@ extension JoinProfileView {
             $0.size.equalTo(100.adjusted)
         }
         
-        plusButton.snp.makeConstraints {
-            $0.top.equalTo(profileImage).offset(72.adjusted)
-            $0.leading.equalTo(profileImage).offset(78.adjusted)
-            $0.size.equalTo(34.adjusted)
-        }
+//        plusButton.snp.makeConstraints {
+//            $0.top.equalTo(profileImage).offset(72.adjusted)
+//            $0.leading.equalTo(profileImage).offset(78.adjusted)
+//            $0.size.equalTo(34.adjusted)
+//        }
         
         nickNameLabel.snp.makeConstraints {
             $0.top.equalTo(self.safeAreaLayoutGuide).inset(171.adjustedH)
@@ -182,6 +179,61 @@ extension JoinProfileView {
         finishActiveButton.snp.makeConstraints {
             $0.bottom.equalTo(self.safeAreaLayoutGuide).inset(29.adjusted)
             $0.centerX.equalToSuperview()
+        }
+    }
+    
+    private func setDelegate() {
+        self.nickNameTextField.delegate = self
+    }
+}
+
+// MARK: - UITextFieldDelegate
+
+extension JoinProfileView: UITextFieldDelegate {
+    func textFieldShouldReturn(_ textField: UITextField) -> Bool{
+        // 키보드 내리면서 동작
+        textField.resignFirstResponder()
+        return true
+    }
+    
+    func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
+        
+        let maxLength = 12 // 글자수 제한
+        let oldText = textField.text ?? "" // 입력하기 전 textField에 표시되어있던 text
+        let addedText = string // 입력한 text
+        let newText = oldText + addedText // 입력하기 전 text와 입력한 후 text를 합침
+        let newTextLength = newText.count // 합쳐진 text의 길이
+        
+        // 글자수 제한
+        if newTextLength <= maxLength {
+            return true
+        }
+        
+        let lastWordOfOldText = String(oldText[oldText.index(before: oldText.endIndex)]) // 입력하기 전 text의 마지막 글자
+        let separatedCharacters = lastWordOfOldText.decomposedStringWithCanonicalMapping.unicodeScalars.map{ String($0) } // 입력하기 전 text의 마지막 글자를 자음과 모음으로 분리
+        let separatedCharactersCount = separatedCharacters.count // 분리된 자음, 모음의 개수
+        
+        if separatedCharactersCount == 1 && !addedText.isConsonant {
+            return true
+        } else if separatedCharactersCount == 2 && addedText.isConsonant {
+            return true
+        } else if separatedCharactersCount == 3 && addedText.isConsonant {
+            return true
+        }
+        return false
+    }
+    
+    func textFieldDidChangeSelection(_ textField: UITextField) {
+        let text = textField.text ?? "" // textField에 수정이 반영된 후의 text
+        let maxLength = 12 // 글자 수 제한
+        if text.count >= maxLength {
+            let startIndex = text.startIndex
+            let endIndex = text.index(startIndex, offsetBy: maxLength - 1)
+            let fixedText = String(text[startIndex...endIndex])
+            textField.text = fixedText
+            self.numOfLetters.text = "(\(maxLength)/\(maxLength))"
+        } else {
+            self.numOfLetters.text = "(\(text.count)/\(maxLength))"
         }
     }
 }
