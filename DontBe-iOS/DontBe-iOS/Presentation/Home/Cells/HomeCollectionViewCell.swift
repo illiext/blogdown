@@ -226,7 +226,6 @@ extension HomeCollectionViewCell {
             $0.top.equalTo(transparentLabel.snp.bottom).offset(8.adjusted)
             $0.leading.equalTo(nicknameLabel)
             $0.trailing.equalToSuperview().inset(20.adjusted)
-//            $0.trailing.equalTo(kebabButton.snp.trailing).inset(12.adjusted)
         }
         
         commentStackView.snp.makeConstraints {
